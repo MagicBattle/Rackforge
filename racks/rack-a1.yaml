@@ -1,0 +1,39 @@
+# one rack in the sacramento lab
+# 1 spine switch, 2 leaf switches. web-01 and db-01 plug into the leaves
+
+name: rack-a1
+site: sac-lab
+
+devices:
+  - hostname: spine-01
+    role: spine
+    mgmt_ip: 10.0.0.1
+    ports:
+      - name: eth1
+        description: to leaf-01
+        vlan: 10
+      - name: eth2
+        description: to leaf-02
+        vlan: 10
+
+  - hostname: leaf-01
+    role: leaf
+    mgmt_ip: 10.0.0.11
+    ports:
+      - name: eth1
+        description: uplink to spine-01
+        vlan: 10
+      - name: eth10
+        description: web-01
+        vlan: 100
+
+  - hostname: leaf-02
+    role: leaf
+    mgmt_ip: 10.0.0.12
+    ports:
+      - name: eth1
+        description: uplink to spine-01
+        vlan: 10
+      - name: eth10
+        description: db-01
+        vlan: 200
