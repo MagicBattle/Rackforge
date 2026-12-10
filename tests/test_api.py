@@ -72,3 +72,28 @@ def test_get_device_config(client):
 def test_config_for_missing_device(client):
     client.post("/racks", json=rack_json())
     assert client.get("/racks/rack-a1/devices/leaf-99/config").status_code == 404
+
+
+def test_drift_check(client):
+    client.post("/racks", json=rack_json())
+    with open("running/leaf-01.cfg") as f:
+        running = f.read()
+    resp = client.post("/racks/rack-a1/devices/leaf-01/drift", content=running)
+    assert resp.status_code == 200
+    report = resp.json()
+    assert report["has_drift"] is True
+    assert "switchport access vlan 100" in report["missing"]
+    assert "switchport access vlan 200" in report["extra"]
+
+
+def test_no_drift_when_running_matches(client):
+    client.post("/racks", json=rack_json())
+    intended = client.get("/racks/rack-a1/devices/leaf-01/config").text
+    resp = client.post("/racks/rack-a1/devices/leaf-01/drift", content=intended)
+    assert resp.json() == {"has_drift": False, "missing": [], "extra": []}
+
+
+def test_drift_for_missing_device(client):
+    client.post("/racks", json=rack_json())
+    resp = client.post("/racks/rack-a1/devices/leaf-99/drift", content="hostname leaf-99")
+    assert resp.status_code == 404
